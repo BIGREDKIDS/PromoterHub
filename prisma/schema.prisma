@@ -1,0 +1,91 @@
+// PromoterHub Database Schema
+// แพลตฟอร์มศูนย์กลางสำหรับการโปรโมทเกม โฆษณาทั่วไป และแคมเปญการตลาด
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// หมวดหมู่โฆษณา (เช่น RPG, Action, Shopping, Food, Service)
+model Category {
+  id        String     @id @default(cuid())
+  name      String // ชื่อหมวดหมู่
+  nameTh    String? // ชื่อภาษาไทย (ถ้ามี)
+  slug      String     @unique // ใช้ใน URL/การกรอง
+  icon      String? // ชื่อไอคอน (lucide) หรือ emoji
+  color     String? // สีประจำหมวด (hex)
+  scope     String     @default("GAME") // GAME | GENERAL | ALL
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  campaigns Campaign[]
+}
+
+// แคมเปญโฆษณา / โปรโมทเกม
+model Campaign {
+  id          String   @id @default(cuid())
+  title       String // ชื่อโฆษณา
+  description String // คำอธิบายสั้นๆ
+  type        String   @default("GENERAL") // GAME | GENERAL
+  coverImage  String? // รูปภาพปก (URL หรือ path)
+  ctaLink     String   @default("#") // ลิงก์ปลายทาง / CTA Link
+  ctaText     String   @default("Go to Site") // ข้อความปุ่ม (Play Now / Go to Site)
+  status      String   @default("ACTIVE") // ACTIVE | INACTIVE
+  isFeatured  Boolean  @default(false) // แสดงใน Banner สไลด์ด้านบน
+  trending    Boolean  @default(false) // ติดเทรนด์
+  startsAt    DateTime? // ตารางเวลา: เริ่มแสดง (null = แสดงทันที)
+  endsAt      DateTime? // ตารางเวลา: สิ้นสุดการแสดง (null = ไม่มีวันสิ้นสุด)
+  views       Int      @default(0) // จำนวนการคลิกดูโฆษณา
+  clicks      Int      @default(0) // จำนวนการกด CTA
+  categoryId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category     Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  promotions   Promotion[]
+  interactions UserInteraction[]
+}
+
+// ดีลพิเศษหรือคูปอง
+model Promotion {
+  id          String    @id @default(cuid())
+  title       String // ชื่อดีล
+  description String? // รายละเอียด
+  code        String? // รหัสคูปอง
+  discount    String? // เช่น "-50%", "แถม 2 เท่า"
+  active      Boolean   @default(true)
+  expiresAt   DateTime? // วันหมดอายุ
+  campaignId  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+// บัญชีผู้ดูแลระบบ (ระบบยืนยันตัวตนจริง)
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique // ชื่อผู้ใช้สำหรับเข้าสู่ระบบ
+  passwordHash String // รหัสผ่านแบบเข้ารหัส bcrypt
+  name         String    @default("Administrator") // ชื่อที่แสดง
+  role         String    @default("ADMIN") // ADMIN | OWNER
+  lastLoginAt  DateTime? // เข้าสู่ระบบล่าสุด
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// สถิติการใช้งาน (VIEW / CLICK)
+model UserInteraction {
+  id         String   @id @default(cuid())
+  campaignId String?
+  type       String // VIEW | CLICK
+  sessionId  String? // ตัวระบุผู้ใช้แบบไม่ระบุตัวตน
+  createdAt  DateTime @default(now())
+
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}

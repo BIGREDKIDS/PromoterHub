@@ -1,0 +1,32 @@
+# PromoterHub — รันบนคลาวด์/VPS ด้วยคำสั่งเดียว
+# ติดตั้ง Docker แล้วสั่ง:  docker compose up -d --build
+# เซิร์ฟเวอร์จะสตาร์ตเองทุกครั้งที่เครื่องรีบูต (restart: unless-stopped)
+
+services:
+  promoterhub:
+    build: .
+    container_name: promoterhub
+    ports:
+      - "3000:3000"
+    volumes:
+      # เก็บฐานข้อมูล + รูปอัปโหลดถาวร แม้รีสตาร์ท/ลบคอนเทนเนอร์
+      - promoterhub-db:/app/db
+      - promoterhub-uploads:/app/uploads
+    environment:
+      # ---- ตั้งค่าหลัก (แก้ในไฟล์ .env ข้าง docker-compose.yml) ----
+      - DATABASE_URL=file:/app/db/custom.db
+      - AUTH_SECRET=${AUTH_SECRET:?กรุณาตั้ง AUTH_SECRET ใน .env}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?กรุณาตั้ง ADMIN_PASSWORD ใน .env}
+      - SESSION_MAX_AGE_DAYS=${SESSION_MAX_AGE_DAYS:-7}
+    restart: unless-stopped   # สตาร์ตอัตโนมัติเมื่อเครื่องรีบูตหรือแอปล้ม
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  promoterhub-db:
+  promoterhub-uploads:
