@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bgdragonlegends" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="glowdragonlegends" cx="30%" cy="20%" r="80%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgdragonlegends)"/>
+  <rect width="800" height="450" fill="url(#glowdragonlegends)"/>
+  <circle cx="640" cy="90" r="180" fill="#ffffff" opacity="0.08"/>
+  <circle cx="120" cy="400" r="140" fill="#000000" opacity="0.18"/>
+  <polygon points="0,450 260,450 90,300" fill="#000000" opacity="0.15"/>
+  <polygon points="800,0 800,220 620,0" fill="#ffffff" opacity="0.10"/>
+  <g opacity="0.95">
+    <text x="400" y="215" font-size="150" text-anchor="middle">🐉</text>
+  </g>
+  <rect x="0" y="300" width="800" height="150" fill="#000000" opacity="0.35"/>
+  <text x="42" y="372" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="52" fill="#ffffff" letter-spacing="1">DRAGON LEGENDS</text>
+  <text x="44" y="412" font-family="Leelawadee UI, Noto Sans Thai, Arial, sans-serif" font-weight="500" font-size="26" fill="#ffffff" opacity="0.85">MMORPG OPEN BETA</text>
+</svg>
